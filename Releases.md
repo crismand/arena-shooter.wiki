@@ -1,0 +1,44 @@
+# 🏷️ Releases
+
+## How to release
+
+1. **Open a PR from `dev` into `main`.** `main` is protected, so the PR needs both `Tests (editmode)` and `Tests (playmode)` to pass and must be up to date with `main`.
+2. **Merge it**, then tag the merge commit on `main` and push the tag:
+   ```bash
+   git checkout main && git pull
+   git tag -a v1.1.0 -m "Arena Shooter v1.1.0"
+   git push origin v1.1.0
+   ```
+3. **The Release workflow runs.** It tests, builds Windows 64-bit (the game's version comes from the tag), zips it as `ArenaShooter-v1.1.0-windows-x64.zip` and creates a **draft** release with auto-generated notes.
+4. **Edit the notes and publish** the draft on the [Releases page](https://github.com/crismand/arena-shooter/releases).
+
+### Release checklist
+
+- [ ] `ROADMAP.md` in the repo and the [Roadmap](Roadmap) page updated
+- [ ] The [Home](Home) "At a glance" table updated (latest release, test counts)
+- [ ] An entry for the version added below
+- [ ] Download the published zip, extract it and play for a minute
+
+> [!NOTE]
+> v1.0.0 was released by hand before CI existed. The Release workflow runs for the first time on the next tag.
+
+## Versions
+
+### v1.0.0 (2026-10-23)
+
+[Release page and download](https://github.com/crismand/arena-shooter/releases/tag/v1.0.0) · tag on `73fa800`
+
+The first complete version, built in six steps:
+
+- Movement, mouse and right-stick aiming, pooled bullets, arena and following camera
+- Chaser, Shooter and Tank enemies; four authored waves, then endless scaling
+- Spread, Rapid and Shield power-ups dropped by enemies
+- Screen shake, hit-stop, particle bursts, sound effects and music
+- Saved high score; pause menu, game over screen with Restart and Quit
+- 73 automated tests (50 EditMode, 23 PlayMode) and a Windows build script
+
+### Unreleased (on `dev`)
+
+- GitHub Actions: tests on pushes to `dev` and PRs into `main`; release builds on tags
+- Fix: movement input is read in `Update` instead of `FixedUpdate`
+- README, ROADMAP and this wiki
