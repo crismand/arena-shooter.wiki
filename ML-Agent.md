@@ -1,0 +1,81 @@
+# 🤖 ML Agent
+
+Plan for training a reinforcement-learning agent to play the arena with [Unity ML-Agents](https://github.com/Unity-Technologies/ml-agents). The short version lives on the [Roadmap](Roadmap); this page has the design and the training setup.
+
+> [!NOTE]
+> This is a plan. Nothing past step 1 exists yet, and the numbers below (rewards, hyperparameters, training time) are starting points to tune, not measured results.
+
+## Goal of milestone 1
+
+A PPO agent, trained only from rewards, that clearly beats a random agent on mean survival time and kills (read from TensorBoard), and whose exported `.onnx` model plays the real arena in the editor.
+
+Out of scope for milestone 1: self-play, imitation learning, curriculum, and several arenas per scene.
+
+## Why the order
+
+Two things in the current code block training, and both also block more arenas and bosses:
+
+- **Input is tied to devices.** `PlayerController` and `PlayerAim` read the `InputReader` asset directly, and aiming turns a mouse position in screen pixels into a direction. An agent has no mouse.
+- **Restart reloads the scene.** `GameManager.Restart()` calls `SceneManager.LoadScene`. Training resets thousands of times, and moving between arenas or retrying a boss wants the same in-place reset.
+
+The static `EventBus` is fine with one arena per process (training gets its parallelism from several processes), but it has to become per-arena before several arenas can share a scene.
+
+## Steps
+
+| Step | What it adds | Status |
+|---|---|---|
+| 1. Input seam | `IPlayerInput` (move, aim direction, fire) between the player and the Input System. `InputReader` implements it; an `AgentInput` will too. Pure refactor; existing tests must pass unchanged. | 🚧 In progress |
+| 2. Arena container | Events, waves and spawns owned by an arena instead of shared scene-wide or static. | |
+| 3. In-place reset | An `ArenaEpisode` that restores the player, returns enemies and projectiles to their pools and restarts the wave director at wave 1. | |
+| 4. ML-Agents package | `com.unity.ml-agents` and an `AS.Agents` assembly referencing AS.Core, AS.Player and ML-Agents. No game assembly depends on it. | |
+| 5. Agent and training scene | `ArenaAgent` and a `Training` scene without UI, music, screen shake or hit-stop. | |
+| 6. Python training | The `ml/` folder, a training build, first runs. | |
+| 7. AI plays | The trained model in `Assets/_Project/Models/`, selectable on the player. | |
+
+## Agent design (first pass)
+
+| | |
+|---|---|
+| **Observations** | A 2D ray perception sensor (about 16 rays, tagged enemy, enemy projectile and wall), plus own velocity, health fraction, aim direction and weapon cooldown |
+| **Actions** | Continuous ×4: move x/y and aim x/y. Discrete ×1: fire or hold |
+| **Rewards** | +0.5 per kill, −0.1 per hit taken, −1 on death, +0.001 per step alive. Kills and hits come from the existing event bus events |
+| **Episode end** | Death, or about 3,000 steps |
+
+The kill reward has to outweigh the survival reward, or the agent learns to run in circles. Reward shaping is where most of the tuning goes.
+
+## Layout
+
+The training code lives in this repo, so the agent code and the config that trained a model are versioned together.
+
+```
+arena-shooter/
+├─ Assets/_Project/
+│  ├─ Scripts/Agents/        AS.Agents.asmdef, ArenaAgent, AgentInput, ArenaEpisode
+│  ├─ Scenes/Training.unity
+│  └─ Models/                trained .onnx files, committed once a run succeeds
+└─ ml/
+   ├─ config/arena_ppo.yaml
+   ├─ requirements.txt       pinned mlagents and torch (CUDA build)
+   ├─ train.ps1              mlagents-learn with our defaults
+   └─ README.md
+```
+
+`ml/.venv/`, `ml/results/` and `Builds/Training/` are git-ignored.
+
+## Training
+
+- **Python:** the `mlagents` package has historically required Python 3.10, so it gets its own venv in `ml/.venv`. Pin the versions that match the Unity package when step 6 starts.
+- **In the editor:** `mlagents-learn ml/config/arena_ppo.yaml --run-id=m1_001`, then press Play. Slow, but the place to debug rewards.
+- **Headless:** an **AS → Build → Training** entry next to the Windows build produces a headless player; run it with `--env=Builds/Training/… --num-envs=4 --no-graphics --time-scale=20`.
+- **Watching:** `tensorboard --logdir ml/results`. Cumulative reward, episode length and policy entropy are the first three to look at.
+- **Starting config:** PPO, `batch_size: 1024`, `buffer_size: 10240`, `learning_rate: 3e-4`, two hidden layers of 256, `max_steps: 2e6`.
+- **New content:** fine-tune from an earlier run with `--initialize-from=<run-id>` instead of starting over.
+
+Training never runs in CI. The GameCI test jobs only need the ML-Agents package to resolve.
+
+## Later milestones
+
+- **Playtester:** agents at several skill levels run each wave, arena or boss many times and log deaths, clear times and damage taken, for tuning difficulty.
+- **Self-play duels:** a 1v1 mode trained with ML-Agents self-play and ELO, giving a ladder of AI opponents.
+- **Imitation:** record human play and train with behavioral cloning or GAIL, alone or mixed with RL.
+- **Curriculum:** train across several arenas once they exist, which needs the per-arena event bus from step 2.

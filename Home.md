@@ -31,6 +31,7 @@ You move with WASD or the left stick, aim with the mouse or right stick, and sho
 | 🛠️ | [Development](Development) | Setup, SceneBuilder, tests, builds, branches, CI, and lessons learned |
 | 🏷️ | [Releases](Releases) | How to cut a release, and what's in each one |
 | 🗺️ | [Roadmap](Roadmap) | What's done and what might come next |
+| 🤖 | [ML Agent](ML-Agent) | Plan for training a reinforcement-learning agent to play the arena |
 
 ## Quick links
 
