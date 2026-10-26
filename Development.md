@@ -34,7 +34,7 @@ Unity.exe -batchmode -quit -projectPath . -importPackage "<Library/PackageCache/
 | Suite | Assembly | Count | What it covers |
 |---|---|:---:|---|
 | EditMode | `AS.Tests.EditMode` | 50 | Event bus, state machine, high score storage, wave scaling, object pool, and validation of every data asset and prefab |
-| PlayMode | `AS.Tests.PlayMode` | 23 | The real Arena scene with simulated keyboard and mouse: movement, shooting, enemies, waves, pause, game over, power-ups, game feel, high score |
+| PlayMode | `AS.Tests.PlayMode` | 24 | The real Arena scene with simulated keyboard and mouse (and one scripted input source): movement, shooting, enemies, waves, pause, game over, power-ups, game feel, high score |
 
 Run them from **Window → General → Test Runner**, or headless with the editor closed:
 

@@ -24,7 +24,7 @@ The static `EventBus` is fine with one arena per process (training gets its para
 
 | Step | What it adds | Status |
 |---|---|---|
-| 1. Input seam | `IPlayerInput` (move, aim direction, fire) between the player and the Input System. `InputReader` implements it; an `AgentInput` will too. Pure refactor; existing tests must pass unchanged. | 🚧 In progress |
+| 1. Input seam | `IPlayerInput` (move, aim direction, fire) between the player and the Input System. `HumanPlayerInput` implements it for keyboard, mouse and gamepad; an `AgentInput` will too. Pure refactor, plus a PlayMode test that drives the player from a scripted source. | ✅ On `dev` |
 | 2. Arena container | Events, waves and spawns owned by an arena instead of shared scene-wide or static. | |
 | 3. In-place reset | An `ArenaEpisode` that restores the player, returns enemies and projectiles to their pools and restarts the wave director at wave 1. | |
 | 4. ML-Agents package | `com.unity.ml-agents` and an `AS.Agents` assembly referencing AS.Core, AS.Player and ML-Agents. No game assembly depends on it. | |

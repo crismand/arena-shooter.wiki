@@ -21,6 +21,7 @@ The game was built in six steps, each on its own branch and merged into `main`.
 - GitHub Actions CI: tests on pushes to `dev` and PRs into `main`; Windows build and draft release on tags.
 - Movement input read in `Update` instead of `FixedUpdate` (found by CI).
 - README, ROADMAP and this wiki.
+- `IPlayerInput` seam between the player and the Input System (step 1 of the ML-Agents player).
 
 ## 🤖 In progress: ML-Agents player
 

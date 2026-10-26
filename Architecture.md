@@ -75,6 +75,7 @@ sequenceDiagram
 | **Polymorphic assets** | `PowerUp` → `WeaponPowerUp`, `ShieldPowerUp` | A pickup calls `Apply` without knowing which power-up it holds. |
 | **Object pooling** | `PrefabPool<T>` for bullets, enemies, pickups, particle bursts | No `Instantiate`/`Destroy` churn during play. Items are moved before they're activated. |
 | **Input wrapper** | `InputReader` | The only class that touches the Input System. Gameplay reads plain values. |
+| **Input seam** | `IPlayerInput` → `HumanPlayerInput` | `PlayerController` and `PlayerAim` read move, aim direction and fire from whatever `IPlayerInput` is on the player, so an agent can drive it instead of a person. Mouse-to-world aiming and twin-stick auto-fire live in `HumanPlayerInput`. |
 | **State machine** | `GameStateMachine` (Boot, Playing, Paused, GameOver) | Every change is broadcast, so menus and systems react without polling. |
 | **Scaled vs unscaled time** | `HitStop`, `SoundEffects`, `MusicPlayer` | Pause and hit-stop set `Time.timeScale`; timers that must keep running use unscaled time. |
 
