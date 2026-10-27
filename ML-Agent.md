@@ -5,6 +5,10 @@ Plan for training a reinforcement-learning agent to play the arena with [Unity M
 > [!NOTE]
 > This is a plan. Nothing past step 2 exists yet, and the numbers below (rewards, hyperparameters, training time) are starting points to tune, not measured results.
 
+## Releases
+
+Steps 1 to 3 are refactors the game needs anyway and ship in **v1.1.0**, alongside instant restarts and new menus. Steps 4 to 7 are **v1.2.0**, which ends with the trained agent shipped as an "AI plays" mode. See the [Roadmap](Roadmap).
+
 ## Goal of milestone 1
 
 A PPO agent, trained only from rewards, that clearly beats a random agent on mean survival time and kills (read from TensorBoard), and whose exported `.onnx` model plays the real arena in the editor.
@@ -30,7 +34,7 @@ Step 2 gave each arena its own event channel, so several arenas can now share a 
 | 4. ML-Agents package | `com.unity.ml-agents` and an `AS.Agents` assembly referencing AS.Core, AS.Player and ML-Agents. No game assembly depends on it. | |
 | 5. Agent and training scene | `ArenaAgent` and a `Training` scene without UI, music, screen shake or hit-stop. | |
 | 6. Python training | The `ml/` folder, a training build, first runs. | |
-| 7. AI plays | The trained model in `Assets/_Project/Models/`, selectable on the player. | |
+| 7. AI plays | The trained model in `Assets/_Project/Models/`, shipped as an attract mode on the v1.1.0 title screen or a Watch AI option. | |
 
 ## Agent design (first pass)
 
