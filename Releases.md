@@ -20,9 +20,23 @@
 - [ ] Download the published zip, extract it and play for a minute
 
 > [!NOTE]
-> v1.0.0 was released by hand before CI existed. The Release workflow runs for the first time on the next tag.
+> v1.0.0 was released by hand before CI existed. v1.1.0 was the first release built by the Release workflow.
 
 ## Versions
+
+### v1.1.0 (2026-10-27)
+
+[Release page and download](https://github.com/crismand/arena-shooter/releases/tag/v1.1.0) · tag on `307c719` · [PR #1](https://github.com/crismand/arena-shooter/pull/1), [PR #2](https://github.com/crismand/arena-shooter/pull/2)
+
+- Instant restart: the arena resets in place instead of reloading the scene, and the camera cuts back to the player
+- Title screen with Play, Settings, Quit and the best score
+- Settings menu: music and effects volume, fullscreen, saved between sessions
+- Settings and Quit in the pause menu
+- Fix: movement input is read in `Update` instead of `FixedUpdate`
+- Groundwork for the ML-Agents player: the `IPlayerInput` seam, per-arena event channels, `Arena.ResetArena()`
+- GitHub Actions: tests on pushes to `dev` and PRs into `main`; release builds on tags
+- README, ROADMAP and this wiki
+- 102 automated tests (64 EditMode, 38 PlayMode)
 
 ### v1.0.0 (2026-10-23)
 
@@ -39,6 +53,4 @@ The first complete version, built in six steps:
 
 ### Unreleased (on `dev`)
 
-- GitHub Actions: tests on pushes to `dev` and PRs into `main`; release builds on tags
-- Fix: movement input is read in `Update` instead of `FixedUpdate`
-- README, ROADMAP and this wiki
+Nothing yet.

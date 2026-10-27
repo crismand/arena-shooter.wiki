@@ -7,7 +7,7 @@ Plan for training a reinforcement-learning agent to play the arena with [Unity M
 
 ## Releases
 
-Steps 1 to 3 are refactors the game needs anyway and ship in **v1.1.0**, alongside instant restarts and new menus. Steps 4 to 7 are **v1.2.0**, which ends with the trained agent shipped as an "AI plays" mode. See the [Roadmap](Roadmap).
+Steps 1 to 3 are refactors the game needs anyway and shipped in **v1.1.0**, alongside instant restarts and new menus. Steps 4 to 7 are **v1.2.0**, which ends with the trained agent shipped as an "AI plays" mode. See the [Roadmap](Roadmap).
 
 ## Goal of milestone 1
 
@@ -28,9 +28,9 @@ Step 2 gave each arena its own event channel, so several arenas can now share a 
 
 | Step | What it adds | Status |
 |---|---|---|
-| 1. Input seam | `IPlayerInput` (move, aim direction, fire) between the player and the Input System. `HumanPlayerInput` implements it for keyboard, mouse and gamepad; an `AgentInput` will too. Pure refactor, plus a PlayMode test that drives the player from a scripted source. | ✅ On `dev` |
-| 2. Arena container | An `Arena` root owns an event channel; gameplay under it publishes there, and it forwards to the global bus unless it's an unwatched training arena. | ✅ On `dev` |
-| 3. In-place reset | `Arena.ResetArena()` publishes `ArenaReset`, and each system puts its own part back: the player is restored, enemies, bullets and pickups go back to their pools without counting as kills, and the wave director starts over before wave 1. `GameManager.Restart()` uses it, and so will the agent's episodes. | ✅ On `dev` |
+| 1. Input seam | `IPlayerInput` (move, aim direction, fire) between the player and the Input System. `HumanPlayerInput` implements it for keyboard, mouse and gamepad; an `AgentInput` will too. Pure refactor, plus a PlayMode test that drives the player from a scripted source. | ✅ Shipped in v1.1.0 |
+| 2. Arena container | An `Arena` root owns an event channel; gameplay under it publishes there, and it forwards to the global bus unless it's an unwatched training arena. | ✅ Shipped in v1.1.0 |
+| 3. In-place reset | `Arena.ResetArena()` publishes `ArenaReset`, and each system puts its own part back: the player is restored, enemies, bullets and pickups go back to their pools without counting as kills, and the wave director starts over before wave 1. `GameManager.Restart()` uses it, and so will the agent's episodes. | ✅ Shipped in v1.1.0 |
 | 4. ML-Agents package | `com.unity.ml-agents` and an `AS.Agents` assembly referencing AS.Core, AS.Player and ML-Agents. No game assembly depends on it. | |
 | 5. Agent and training scene | `ArenaAgent` and a `Training` scene without UI, music, screen shake or hit-stop. | |
 | 6. Python training | The `ml/` folder, a training build, first runs. | |
