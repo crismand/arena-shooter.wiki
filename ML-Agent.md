@@ -20,9 +20,9 @@ Out of scope for milestone 1: self-play, imitation learning, curriculum, and sev
 Two things in the current code block training, and both also block more arenas and bosses:
 
 - **Input is tied to devices.** `PlayerController` and `PlayerAim` read the `InputReader` asset directly, and aiming turns a mouse position in screen pixels into a direction. An agent has no mouse.
-- **Restart reloads the scene.** `GameManager.Restart()` calls `SceneManager.LoadScene`. Training resets thousands of times, and moving between arenas or retrying a boss wants the same in-place reset.
+- **Restart reloaded the scene.** `GameManager.Restart()` called `SceneManager.LoadScene`. Training resets thousands of times, and moving between arenas or retrying a boss wants the same in-place reset.
 
-Step 2 gave each arena its own event channel, so several arenas can now share a scene without hearing each other; only the one that forwards to the global bus drives the HUD, score and effects.
+Step 2 gave each arena its own event channel, so several arenas can now share a scene without hearing each other; only the one that forwards to the global bus drives the HUD, score and effects. Step 3 made `Arena.ResetArena()` put a run back to its start in place, which an episode will call.
 
 ## Steps
 
@@ -30,7 +30,7 @@ Step 2 gave each arena its own event channel, so several arenas can now share a 
 |---|---|---|
 | 1. Input seam | `IPlayerInput` (move, aim direction, fire) between the player and the Input System. `HumanPlayerInput` implements it for keyboard, mouse and gamepad; an `AgentInput` will too. Pure refactor, plus a PlayMode test that drives the player from a scripted source. | ✅ On `dev` |
 | 2. Arena container | An `Arena` root owns an event channel; gameplay under it publishes there, and it forwards to the global bus unless it's an unwatched training arena. | ✅ On `dev` |
-| 3. In-place reset | An `ArenaEpisode` that restores the player, returns enemies and projectiles to their pools and restarts the wave director at wave 1. | |
+| 3. In-place reset | `Arena.ResetArena()` publishes `ArenaReset`, and each system puts its own part back: the player is restored, enemies, bullets and pickups go back to their pools without counting as kills, and the wave director starts over before wave 1. `GameManager.Restart()` uses it, and so will the agent's episodes. | ✅ On `dev` |
 | 4. ML-Agents package | `com.unity.ml-agents` and an `AS.Agents` assembly referencing AS.Core, AS.Player and ML-Agents. No game assembly depends on it. | |
 | 5. Agent and training scene | `ArenaAgent` and a `Training` scene without UI, music, screen shake or hit-stop. | |
 | 6. Python training | The `ml/` folder, a training build, first runs. | |

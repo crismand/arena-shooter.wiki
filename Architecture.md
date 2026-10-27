@@ -26,7 +26,7 @@ Arrows point toward more general code. **AS.Core** knows nothing about the game'
 
 ## Events
 
-An `AS.Core.EventChannel` is a type-keyed publish/subscribe hub. A system publishes a small readonly struct; every subscriber to that type is called immediately. Listeners subscribe in `OnEnable` and unsubscribe in `OnDisable`.
+An `AS.Core.EventChannel` is a type-keyed publish/subscribe hub. A system publishes a small readonly struct; every subscriber to that type is called immediately. Listeners subscribe in `OnEnable` and unsubscribe in `OnDisable`, except for `ArenaReset`: the dead player, the stopped wave director and pooled objects can be inactive when it arrives, so its listeners subscribe in `Awake` and unsubscribe in `OnDestroy`.
 
 There are two levels of channel:
 
@@ -64,6 +64,7 @@ The tables below list every event. Arena events are heard on the global channel 
 | `HighScoreChanged` | HighScore, IsNewRecord | GameManager (global) | HUD, GameOverScreen |
 | `WaveStarted` | Number, EnemyCount | WaveDirector | HUD, GameOverScreen, SoundEffects |
 | `WaveCleared` | Number | WaveDirector | HUD, SoundEffects |
+| `ArenaReset` | Nothing | Arena (`ResetArena`, called by `GameManager.Restart`) | PlayerController, PowerUpReceiver, Weapon, EnemySpawner, PickupDropper, WaveDirector (all arena), HUD, GameOverScreen, CameraSnap |
 
 Within one GameObject, components use plain C# events instead (for example `Health.Damaged` and `Health.Died`), and the owning component turns them into bus events for the rest of the game.
 
@@ -96,6 +97,7 @@ sequenceDiagram
 | **Object pooling** | `PrefabPool<T>` for bullets, enemies, pickups, particle bursts | No `Instantiate`/`Destroy` churn during play. Items are moved before they're activated. |
 | **Input wrapper** | `InputReader` | The only class that touches the Input System. Gameplay reads plain values. |
 | **Input seam** | `IPlayerInput` → `HumanPlayerInput` | `PlayerController` and `PlayerAim` read move, aim direction and fire from whatever `IPlayerInput` is on the player, so an agent can drive it instead of a person. Mouse-to-world aiming and twin-stick auto-fire live in `HumanPlayerInput`. |
+| **In-place reset** | `Arena.ResetArena()` → `ArenaReset` | Restart puts the run back without reloading the scene: each system resets its own part, pools return everything with `PrefabPool.ReleaseAll()`, and `CameraSnap` cuts the camera to the player instead of gliding. Without an arena set, `GameManager.Restart()` still reloads. |
 | **State machine** | `GameStateMachine` (Boot, Playing, Paused, GameOver) | Every change is broadcast, so menus and systems react without polling. |
 | **Scaled vs unscaled time** | `HitStop`, `SoundEffects`, `MusicPlayer` | Pause and hit-stop set `Time.timeScale`; timers that must keep running use unscaled time. |
 
