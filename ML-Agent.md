@@ -3,7 +3,7 @@
 Plan for training a reinforcement-learning agent to play the arena with [Unity ML-Agents](https://github.com/Unity-Technologies/ml-agents). The short version lives on the [Roadmap](Roadmap); this page has the design and the training setup.
 
 > [!NOTE]
-> This is a plan. Nothing past step 1 exists yet, and the numbers below (rewards, hyperparameters, training time) are starting points to tune, not measured results.
+> This is a plan. Nothing past step 2 exists yet, and the numbers below (rewards, hyperparameters, training time) are starting points to tune, not measured results.
 
 ## Goal of milestone 1
 
@@ -18,14 +18,14 @@ Two things in the current code block training, and both also block more arenas a
 - **Input is tied to devices.** `PlayerController` and `PlayerAim` read the `InputReader` asset directly, and aiming turns a mouse position in screen pixels into a direction. An agent has no mouse.
 - **Restart reloads the scene.** `GameManager.Restart()` calls `SceneManager.LoadScene`. Training resets thousands of times, and moving between arenas or retrying a boss wants the same in-place reset.
 
-The static `EventBus` is fine with one arena per process (training gets its parallelism from several processes), but it has to become per-arena before several arenas can share a scene.
+Step 2 gave each arena its own event channel, so several arenas can now share a scene without hearing each other; only the one that forwards to the global bus drives the HUD, score and effects.
 
 ## Steps
 
 | Step | What it adds | Status |
 |---|---|---|
 | 1. Input seam | `IPlayerInput` (move, aim direction, fire) between the player and the Input System. `HumanPlayerInput` implements it for keyboard, mouse and gamepad; an `AgentInput` will too. Pure refactor, plus a PlayMode test that drives the player from a scripted source. | ✅ On `dev` |
-| 2. Arena container | Events, waves and spawns owned by an arena instead of shared scene-wide or static. | |
+| 2. Arena container | An `Arena` root owns an event channel; gameplay under it publishes there, and it forwards to the global bus unless it's an unwatched training arena. | ✅ On `dev` |
 | 3. In-place reset | An `ArenaEpisode` that restores the player, returns enemies and projectiles to their pools and restarts the wave director at wave 1. | |
 | 4. ML-Agents package | `com.unity.ml-agents` and an `AS.Agents` assembly referencing AS.Core, AS.Player and ML-Agents. No game assembly depends on it. | |
 | 5. Agent and training scene | `ArenaAgent` and a `Training` scene without UI, music, screen shake or hit-stop. | |
@@ -78,4 +78,4 @@ Training never runs in CI. The GameCI test jobs only need the ML-Agents package 
 - **Playtester:** agents at several skill levels run each wave, arena or boss many times and log deaths, clear times and damage taken, for tuning difficulty.
 - **Self-play duels:** a 1v1 mode trained with ML-Agents self-play and ELO, giving a ladder of AI opponents.
 - **Imitation:** record human play and train with behavioral cloning or GAIL, alone or mixed with RL.
-- **Curriculum:** train across several arenas once they exist, which needs the per-arena event bus from step 2.
+- **Curriculum:** train across several arenas once they exist, which the per-arena events from step 2 make possible.

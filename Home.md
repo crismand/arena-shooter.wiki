@@ -19,8 +19,8 @@ You move with WASD or the left stick, aim with the mouse or right stick, and sho
 
 | 🚀 Latest release | 🧪 In progress | ✅ Tests | 🤖 CI |
 |:---:|:---:|:---:|:---:|
-| **v1.0.0** | **`dev`** | **74 passing** | **GameCI** |
-| [Windows zip](https://github.com/crismand/arena-shooter/releases/latest) | CI, movement input fix, input seam,<br>README and roadmap | 50 EditMode, 24 PlayMode | Tests on every push to `dev`<br>and every PR into `main` |
+| **v1.0.0** | **`dev`** | **80 passing** | **GameCI** |
+| [Windows zip](https://github.com/crismand/arena-shooter/releases/latest) | CI, movement input fix, input seam, arena events,<br>README and roadmap | 55 EditMode, 25 PlayMode | Tests on every push to `dev`<br>and every PR into `main` |
 
 ## Pages
 

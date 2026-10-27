@@ -19,29 +19,49 @@ flowchart TD
     Enemies[AS.Enemies<br/>enemy AI, spawning] --> Combat
     Enemies --> Core
     Combat[AS.Combat<br/>weapons, damage] --> Core
-    Core[AS.Core<br/>input, events, state, pooling, high score]
+    Core[AS.Core<br/>input, events, arenas, state, pooling, high score]
 ```
 
 Arrows point toward more general code. **AS.Core** knows nothing about the game's content. Systems side by side (Player and UI, Feedback and Enemies) never reference each other; they communicate through events. The Editor tools and the two test assemblies reference everything and never ship in a build.
 
 ## Events
 
-`AS.Core.EventBus` is a type-keyed publish/subscribe hub. A system publishes a small readonly struct; every subscriber to that type is called immediately. Listeners subscribe in `OnEnable` and unsubscribe in `OnDisable`.
+An `AS.Core.EventChannel` is a type-keyed publish/subscribe hub. A system publishes a small readonly struct; every subscriber to that type is called immediately. Listeners subscribe in `OnEnable` and unsubscribe in `OnDisable`.
+
+There are two levels of channel:
+
+- **Arena channels.** An `Arena` component sits on the root of each playable arena and owns a channel. The player, spawner, wave director and pickup dropper live under it, and so do the enemies, bullets and pickups they pool. Each finds its channel in `Awake` with `Arena.EventsFor(this)`, which walks up the hierarchy and falls back to the global channel outside any arena.
+- **The global channel**, `EventBus.Global` (the static `EventBus` methods use it). The game manager and state machine publish here, and the HUD, menus, effects, music and game manager listen here.
+
+An arena with **Forward To Global** on (the default) republishes every event on the global channel after its own listeners run, so the HUD and effects hear the arena on screen. Turning it off gives an arena nobody watches, such as an extra training arena: its events never reach the score, sounds or HUD, and two arenas never hear each other.
+
+```mermaid
+flowchart LR
+    subgraph Arena
+        Player & Enemies & Bullets & Pickups & Waves[WaveDirector] --> AC((Arena channel))
+        AC --> Dropper[PickupDropper] & WaveStop[WaveDirector<br/>stops on PlayerDied]
+    end
+    AC -- forward --> G((Global channel))
+    GM[GameManager<br/>GameStateMachine] --> G
+    G --> UI[HUD, menus] & FX[Shake, hit-stop,<br/>particles, sound, music] & GM
+```
+
+The tables below list every event. Arena events are heard on the global channel too when the arena forwards.
 
 | Event | Carries | Published by | Heard by |
 |---|---|---|---|
-| `GameStateChanged` | Previous, Current | GameStateMachine | WaveDirector, PauseMenu, GameOverScreen, HitStop, MusicPlayer |
+| `GameStateChanged` | Previous, Current | GameStateMachine (global) | PauseMenu, GameOverScreen, HitStop, MusicPlayer |
 | `PlayerHealthChanged` | Current, Max | PlayerController | HUD |
 | `PlayerDamaged` | Position | PlayerController | ScreenShake, HitStop, ParticleEffects, SoundEffects |
-| `PlayerDied` | Position | PlayerController | GameManager, ScreenShake, HitStop, ParticleEffects, SoundEffects |
+| `PlayerDied` | Position | PlayerController | WaveDirector (arena), GameManager, ScreenShake, HitStop, ParticleEffects, SoundEffects |
 | `EnemyDamaged` | Position | EnemyBase | SoundEffects |
-| `EnemyKilled` | ScoreValue, Position, DropChance, Color | EnemyBase | GameManager, PickupDropper, ScreenShake, HitStop, ParticleEffects, SoundEffects |
+| `EnemyKilled` | ScoreValue, Position, DropChance, Color | EnemyBase | PickupDropper (arena), GameManager, ScreenShake, HitStop, ParticleEffects, SoundEffects |
 | `ShotFired` | Position, ByPlayer | PlayerController, Shooter | SoundEffects |
 | `ProjectileImpact` | Position | Projectile | ParticleEffects |
 | `PickupCollected` | Position, Color | Pickup | ParticleEffects, SoundEffects |
 | `PowerUpActivated` | Label, Duration | PowerUpReceiver | HUD |
-| `ScoreChanged` | Score | GameManager | HUD, GameOverScreen |
-| `HighScoreChanged` | HighScore, IsNewRecord | GameManager | HUD, GameOverScreen |
+| `ScoreChanged` | Score | GameManager (global) | HUD, GameOverScreen |
+| `HighScoreChanged` | HighScore, IsNewRecord | GameManager (global) | HUD, GameOverScreen |
 | `WaveStarted` | Number, EnemyCount | WaveDirector | HUD, GameOverScreen, SoundEffects |
 | `WaveCleared` | Number | WaveDirector | HUD, SoundEffects |
 
@@ -54,7 +74,7 @@ sequenceDiagram
     participant C as Chaser (EnemyBase)
     participant H as Player Health
     participant P as PlayerController
-    participant B as EventBus
+    participant B as Arena channel → global
     C->>H: TakeDamage (on contact)
     H->>P: Damaged
     P->>B: PlayerHealthChanged
