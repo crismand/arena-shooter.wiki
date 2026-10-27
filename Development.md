@@ -33,8 +33,8 @@ Unity.exe -batchmode -quit -projectPath . -importPackage "<Library/PackageCache/
 
 | Suite | Assembly | Count | What it covers |
 |---|---|:---:|---|
-| EditMode | `AS.Tests.EditMode` | 57 | Event bus, arena channels, state machine, high score storage, wave scaling, object pool (including releasing everything at once), and validation of every data asset and prefab |
-| PlayMode | `AS.Tests.PlayMode` | 28 | The real Arena scene with simulated keyboard and mouse (and one scripted input source): movement, shooting, enemies, waves, pause, game over, in-place restart, power-ups, game feel, high score |
+| EditMode | `AS.Tests.EditMode` | 64 | Event bus, arena channels, state machine, high score and settings storage, wave scaling, object pool (including releasing everything at once), and validation of every data asset and prefab |
+| PlayMode | `AS.Tests.PlayMode` | 38 | The real Arena scene with simulated keyboard and mouse (and one scripted input source): movement, shooting, enemies, waves, title screen, pause, settings, game over, in-place restart, power-ups, game feel, high score |
 
 Run them from **Window → General → Test Runner**, or headless with the editor closed:
 
@@ -43,7 +43,7 @@ Unity.exe -batchmode -projectPath . -runTests -testPlatform EditMode -assemblyNa
 Unity.exe -batchmode -projectPath . -runTests -testPlatform PlayMode -assemblyNames AS.Tests.PlayMode -testResults playmode.xml
 ```
 
-Always pass `-assemblyNames`: the manifest marks `com.unity.inputsystem` as testable (for its test fixture), so without it the Input System's own test suite runs too. Tests write the high score to a throwaway PlayerPrefs key, so they never touch your real best score.
+Always pass `-assemblyNames`: the manifest marks `com.unity.inputsystem` as testable (for its test fixture), so without it the Input System's own test suite runs too. Tests write the high score and settings to throwaway PlayerPrefs keys, so they never touch your real ones. PlayMode tests start past the title screen unless they ask to stay on it.
 
 ## Building
 

@@ -24,15 +24,16 @@ The game was built in six steps, each on its own branch and merged into `main`.
 - `IPlayerInput` seam between the player and the Input System (step 1 of the ML-Agents player).
 - Per-arena event channels: an `Arena` root that gameplay publishes to, forwarding to the global bus (step 2).
 - Instant restart: a run resets in place instead of reloading the scene, and the camera cuts back to the player (step 3).
+- Title screen, settings menu (music and effects volume, fullscreen) and Quit in the pause menu.
 
 ## 🚀 Next: v1.1.0
 
 Instant restarts and the menus the game is missing. Also ships the groundwork already on `dev`: CI, the movement input fix, and steps 1 and 2 of the ML-Agents player below.
 
 - [x] Instant restart: a run resets in place instead of reloading the scene (step 3 of the ML-Agents player).
-- [ ] Quit button in the pause menu as well.
-- [ ] Settings menu: music and effects volume (through the existing Music and SFX mixer groups), fullscreen toggle.
-- [ ] Title screen with Play, Settings and Quit, plus the best score.
+- [x] Quit button in the pause menu as well.
+- [x] Settings menu: music and effects volume (through the existing Music and SFX mixer groups), fullscreen toggle.
+- [x] Title screen with Play, Settings and Quit, plus the best score.
 
 ## 🤖 Then: v1.2.0, the ML-Agents player
 

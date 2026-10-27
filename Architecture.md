@@ -50,7 +50,7 @@ The tables below list every event. Arena events are heard on the global channel 
 
 | Event | Carries | Published by | Heard by |
 |---|---|---|---|
-| `GameStateChanged` | Previous, Current | GameStateMachine (global) | PauseMenu, GameOverScreen, HitStop, MusicPlayer |
+| `GameStateChanged` | Previous, Current | GameStateMachine (global) | TitleScreen, PauseMenu, SettingsMenu, GameOverScreen, HitStop, MusicPlayer |
 | `PlayerHealthChanged` | Current, Max | PlayerController | HUD |
 | `PlayerDamaged` | Position | PlayerController | ScreenShake, HitStop, ParticleEffects, SoundEffects |
 | `PlayerDied` | Position | PlayerController | WaveDirector (arena), GameManager, ScreenShake, HitStop, ParticleEffects, SoundEffects |
@@ -61,7 +61,7 @@ The tables below list every event. Arena events are heard on the global channel 
 | `PickupCollected` | Position, Color | Pickup | ParticleEffects, SoundEffects |
 | `PowerUpActivated` | Label, Duration | PowerUpReceiver | HUD |
 | `ScoreChanged` | Score | GameManager (global) | HUD, GameOverScreen |
-| `HighScoreChanged` | HighScore, IsNewRecord | GameManager (global) | HUD, GameOverScreen |
+| `HighScoreChanged` | HighScore, IsNewRecord | GameManager (global) | HUD, TitleScreen, GameOverScreen |
 | `WaveStarted` | Number, EnemyCount | WaveDirector | HUD, GameOverScreen, SoundEffects |
 | `WaveCleared` | Number | WaveDirector | HUD, SoundEffects |
 | `ArenaReset` | Nothing | Arena (`ResetArena`, called by `GameManager.Restart`) | PlayerController, PowerUpReceiver, Weapon, EnemySpawner, PickupDropper, WaveDirector (all arena), HUD, GameOverScreen, CameraSnap |
@@ -98,7 +98,7 @@ sequenceDiagram
 | **Input wrapper** | `InputReader` | The only class that touches the Input System. Gameplay reads plain values. |
 | **Input seam** | `IPlayerInput` → `HumanPlayerInput` | `PlayerController` and `PlayerAim` read move, aim direction and fire from whatever `IPlayerInput` is on the player, so an agent can drive it instead of a person. Mouse-to-world aiming and twin-stick auto-fire live in `HumanPlayerInput`. |
 | **In-place reset** | `Arena.ResetArena()` → `ArenaReset` | Restart puts the run back without reloading the scene: each system resets its own part, pools return everything with `PrefabPool.ReleaseAll()`, and `CameraSnap` cuts the camera to the player instead of gliding. Without an arena set, `GameManager.Restart()` still reloads. |
-| **State machine** | `GameStateMachine` (Boot, Playing, Paused, GameOver) | Every change is broadcast, so menus and systems react without polling. |
+| **State machine** | `GameStateMachine` (Boot, Title, Playing, Paused, GameOver) | Every change is broadcast, so menus and systems react without polling. |
 | **Scaled vs unscaled time** | `HitStop`, `SoundEffects`, `MusicPlayer` | Pause and hit-stop set `Time.timeScale`; timers that must keep running use unscaled time. |
 
 > [!IMPORTANT]

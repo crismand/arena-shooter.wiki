@@ -15,6 +15,15 @@ Everything about how the game plays, with the actual numbers from the project. M
 | Pause | Esc | Start |
 | Menus | Arrow keys + Enter, or click | D-pad / left stick + South button |
 
+## Menus
+
+| Screen | Buttons | Notes |
+|---|---|---|
+| Title | Play, Settings, Quit | Opens the game, with your best score. The arena waits frozen behind it. Turn off **Show Title** on the `GameManager` to start a run straight away. |
+| Pause | Resume, Restart, Settings, Quit | Esc or Start toggles it. Restart resets the run in place. |
+| Settings | Music and Effects sliders, Fullscreen, Back | Volume goes through the mixer's Music and SFX groups (exposed as `MusicVolume` and `SfxVolume`; full is 0 dB, half about -6 dB). Settings are saved in PlayerPrefs on Back and applied at startup. Fullscreen has no effect in the Editor's Game view. Back returns to the menu that opened it; unpausing closes it. |
+| Game over | Restart, Quit | Score, wave reached and best score. |
+
 ## The player
 
 | | Value | Where |
