@@ -3,15 +3,15 @@
 Plan for training a reinforcement-learning agent to play the arena with [Unity ML-Agents](https://github.com/Unity-Technologies/ml-agents). The short version lives on the [Roadmap](Roadmap); this page has the design and the training setup.
 
 > [!NOTE]
-> This is a plan. Nothing past step 2 exists yet, and the numbers below (rewards, hyperparameters, training time) are starting points to tune, not measured results.
+> This is a plan. Nothing past step 3 exists yet, and the numbers below (rewards, hyperparameters, training time) are starting points to tune, not measured results.
 
 ## Releases
 
-Steps 1 to 3 are refactors the game needs anyway and shipped in **v1.1.0**, alongside instant restarts and new menus. Steps 4 to 7 are **v1.2.0**, which ends with the trained agent shipped as an "AI plays" mode. See the [Roadmap](Roadmap).
+Steps 1 to 3 are refactors the game needs anyway and shipped in **v1.1.0**, alongside instant restarts and new menus. Steps 4 to 8 are **v1.2.0**, which ends with the trained agent shipped as a Watch AI mode. See the [Roadmap](Roadmap).
 
 ## Goal of milestone 1
 
-A PPO agent, trained only from rewards, that clearly beats a random agent on mean survival time and kills (read from TensorBoard), and whose exported `.onnx` model plays the real arena in the editor.
+A PPO agent, trained only from rewards, that beats both a random agent and an idle one on mean survival time and on mean kills over the evaluation run (see [Training](#training)), and whose exported `.onnx` model plays the real arena in the editor.
 
 Out of scope for milestone 1: self-play, imitation learning, curriculum, and several arenas per scene.
 
@@ -31,10 +31,11 @@ Step 2 gave each arena its own event channel, so several arenas can now share a 
 | 1. Input seam | `IPlayerInput` (move, aim direction, fire) between the player and the Input System. `HumanPlayerInput` implements it for keyboard, mouse and gamepad; an `AgentInput` will too. Pure refactor, plus a PlayMode test that drives the player from a scripted source. | ✅ Shipped in v1.1.0 |
 | 2. Arena container | An `Arena` root owns an event channel; gameplay under it publishes there, and it forwards to the global bus unless it's an unwatched training arena. | ✅ Shipped in v1.1.0 |
 | 3. In-place reset | `Arena.ResetArena()` publishes `ArenaReset`, and each system puts its own part back: the player is restored, enemies, bullets and pickups go back to their pools without counting as kills, and the wave director starts over before wave 1. `GameManager.Restart()` uses it, and so will the agent's episodes. | ✅ Shipped in v1.1.0 |
-| 4. ML-Agents package | `com.unity.ml-agents` and an `AS.Agents` assembly referencing AS.Core, AS.Player and ML-Agents. No game assembly depends on it. | |
-| 5. Agent and training scene | `ArenaAgent` and a `Training` scene without UI, music, screen shake or hit-stop. | |
-| 6. Python training | The `ml/` folder, a training build, first runs. | |
-| 7. AI plays | The trained model in `Assets/_Project/Models/`, shipped as an attract mode on the v1.1.0 title screen or a Watch AI option. | |
+| 4. ML-Agents package | `com.unity.ml-agents` and an `AS.Agents` assembly referencing AS.Core, AS.Player and ML-Agents. No game assembly depends on it. The Python `mlagents` version that matches the package is pinned in `ml/requirements.txt` in the same change. | |
+| 5. Agent and training scene | `ArenaAgent`, `AgentInput`, the ray sensor tags and a `Training` scene; see [Training scene](#training-scene). Tests: an EditMode test that `AgentInput` turns actions into move, aim and fire (a near-zero aim returns false so the barrel holds), a PlayMode test that an episode reset leaves the arena clean, and an asset validation test that enemy, projectile and wall prefabs carry their tags. | |
+| 6. Python training and evaluation | The `ml/` folder, a training build, first runs, and the evaluation run against random and idle agents. | |
+| 7. Watch AI | The trained model in `Assets/_Project/Models/`, behind a Watch AI button on the title screen; any input returns to the title. An idle attract mode can come later. | |
+| 8. Release | README, Home, Releases, this page and the Roadmap updated, and the v1.2.0 tag. | |
 
 ## Agent design (first pass)
 
@@ -46,6 +47,13 @@ Step 2 gave each arena its own event channel, so several arenas can now share a 
 | **Episode end** | Death, or about 3,000 steps |
 
 The kill reward has to outweigh the survival reward, or the agent learns to run in circles. Reward shaping is where most of the tuning goes.
+
+## Training scene
+
+The `Training` scene holds one `Arena` with `forwardToGlobal` off, so nothing on the global bus (HUD, score, sounds, screen shake) hears it. Two more things need care:
+
+- **Nothing may set `Time.timeScale`.** `HitStop` freezes time on hits, and `GameManager` stops it on pause and game over. Training runs the academy at a time scale of 20, and either one would fight it. The scene has no `GameManager`; `ArenaEpisode` calls `Arena.ResetArena()` itself when an episode begins.
+- **The sensor needs tags.** The 2D ray perception sensor detects objects by tag, but the game sorts objects by layer (`Layers`) and defines no tags. Step 5 adds Enemy, EnemyProjectile and Wall tags and sets them on the prefabs and the arena walls.
 
 ## Layout
 
@@ -61,6 +69,7 @@ arena-shooter/
    ├─ config/arena_ppo.yaml
    ├─ requirements.txt       pinned mlagents and torch (CUDA build)
    ├─ train.ps1              mlagents-learn with our defaults
+   ├─ evaluate.py            trained vs random vs idle agents, mean survival and kills
    └─ README.md
 ```
 
@@ -68,11 +77,12 @@ arena-shooter/
 
 ## Training
 
-- **Python:** the `mlagents` package has historically required Python 3.10, so it gets its own venv in `ml/.venv`. Pin the versions that match the Unity package when step 6 starts.
+- **Python:** the `mlagents` package has historically required Python 3.10, so it gets its own venv in `ml/.venv`. The Unity package and the Python package are released in pairs, so both are pinned in step 4, in the same change: for Unity 6 that is the 4.x line of `com.unity.ml-agents`, which runs models on Inference Engine. Take the exact pair from the ML-Agents release notes at that point.
 - **In the editor:** `mlagents-learn ml/config/arena_ppo.yaml --run-id=m1_001`, then press Play. Slow, but the place to debug rewards.
 - **Headless:** an **AS → Build → Training** entry next to the Windows build produces a headless player; run it with `--env=Builds/Training/… --num-envs=4 --no-graphics --time-scale=20`.
 - **Watching:** `tensorboard --logdir ml/results`. Cumulative reward, episode length and policy entropy are the first three to look at.
 - **Starting config:** PPO, `batch_size: 1024`, `buffer_size: 10240`, `learning_rate: 3e-4`, two hidden layers of 256, `max_steps: 2e6`.
+- **Evaluation:** `ml/evaluate.py` runs the headless build for a fixed number of episodes each with the trained model, a random agent and an idle one, and prints mean survival time and mean kills. This is the milestone's pass mark, and the start of the playtester below.
 - **New content:** fine-tune from an earlier run with `--initialize-from=<run-id>` instead of starting over.
 
 Training never runs in CI. The GameCI test jobs only need the ML-Agents package to resolve.
