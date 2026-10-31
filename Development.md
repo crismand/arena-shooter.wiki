@@ -33,8 +33,8 @@ Unity.exe -batchmode -quit -projectPath . -importPackage "<Library/PackageCache/
 
 | Suite | Assembly | Count | What it covers |
 |---|---|:---:|---|
-| EditMode | `AS.Tests.EditMode` | 64 | Event bus, arena channels, state machine, high score and settings storage, wave scaling, object pool (including releasing everything at once), and validation of every data asset and prefab |
-| PlayMode | `AS.Tests.PlayMode` | 38 | The real Arena scene with simulated keyboard and mouse (and one scripted input source): movement, shooting, enemies, waves, title screen, pause, settings, game over, in-place restart, power-ups, game feel, high score |
+| EditMode | `AS.Tests.EditMode` | 85 | Event bus, arena channels, state machine, high score and settings storage, wave scaling, object pool (including releasing everything at once), the agent's action mapping, validation of every data asset and prefab (including the sensor tags and the shipped model), and that no game assembly references ML-Agents |
+| PlayMode | `AS.Tests.PlayMode` | 53 | The real Arena scene with simulated keyboard and mouse (and one scripted input source): movement, shooting, enemies, waves, title screen, pause, settings, game over, in-place restart, power-ups, game feel, high score, and Watch AI. The Training scene: episodes reset the arena and stay off the global bus. Two mouse tests are skipped headless, where there's no real mouse |
 
 Run them from **Window → General → Test Runner**, or headless with the editor closed:
 
@@ -54,6 +54,8 @@ Unity.exe -batchmode -quit -projectPath . -executeMethod AS.EditorTools.BuildScr
 ```
 
 The build goes to `Builds/Windows/ArenaShooter.exe` (git-ignored). Add `-development` for a development build. Headless, a failed build exits with code 1.
+
+**AS → Build → Training** (`BuildScript.BuildTraining`) builds only the Training scene to `Builds/Training/ArenaTraining.exe`, for `mlagents-learn` and `ml/evaluate.py`; see [ML Agent](ML-Agent#training).
 
 > [!NOTE]
 > Headless Unity can't open a project that's already open in the editor. It exits with code 1 and produces no results, without a clear error. Close the editor first; a leftover `Temp/UnityLockfile` is the sign it's still open.

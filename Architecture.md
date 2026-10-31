@@ -20,9 +20,14 @@ flowchart TD
     Enemies --> Core
     Combat[AS.Combat<br/>weapons, damage] --> Core
     Core[AS.Core<br/>input, events, arenas, state, pooling, high score]
+    Agents[AS.Agents<br/>ML agent, Watch AI] -.-> Player
+    Agents -.-> Combat
+    Agents -.-> Core
 ```
 
 Arrows point toward more general code. **AS.Core** knows nothing about the game's content. Systems side by side (Player and UI, Feedback and Enemies) never reference each other; they communicate through events. The Editor tools and the two test assemblies reference everything and never ship in a build.
+
+**AS.Agents** (dotted) is the only assembly that references ML-Agents and Inference Engine, and no game assembly references it; an EditMode test enforces both. It plugs into the game from outside: `ArenaAgent` drives the player through `AgentInput`, and `WatchMode` swaps the player's input source when the game enters `Watching`. See [ML Agent](ML-Agent).
 
 ## Events
 
@@ -50,7 +55,7 @@ The tables below list every event. Arena events are heard on the global channel 
 
 | Event | Carries | Published by | Heard by |
 |---|---|---|---|
-| `GameStateChanged` | Previous, Current | GameStateMachine (global) | TitleScreen, PauseMenu, SettingsMenu, GameOverScreen, HitStop, MusicPlayer |
+| `GameStateChanged` | Previous, Current | GameStateMachine (global) | TitleScreen, PauseMenu, SettingsMenu, GameOverScreen, WatchOverlay, WatchMode, HitStop, MusicPlayer |
 | `PlayerHealthChanged` | Current, Max | PlayerController | HUD |
 | `PlayerDamaged` | Position | PlayerController | ScreenShake, HitStop, ParticleEffects, SoundEffects |
 | `PlayerDied` | Position | PlayerController | WaveDirector (arena), GameManager, ScreenShake, HitStop, ParticleEffects, SoundEffects |
@@ -96,9 +101,9 @@ sequenceDiagram
 | **Polymorphic assets** | `PowerUp` → `WeaponPowerUp`, `ShieldPowerUp` | A pickup calls `Apply` without knowing which power-up it holds. |
 | **Object pooling** | `PrefabPool<T>` for bullets, enemies, pickups, particle bursts | No `Instantiate`/`Destroy` churn during play. Items are moved before they're activated. |
 | **Input wrapper** | `InputReader` | The only class that touches the Input System. Gameplay reads plain values. |
-| **Input seam** | `IPlayerInput` → `HumanPlayerInput` | `PlayerController` and `PlayerAim` read move, aim direction and fire from whatever `IPlayerInput` is on the player, so an agent can drive it instead of a person. Mouse-to-world aiming and twin-stick auto-fire live in `HumanPlayerInput`. |
+| **Input seam** | `IPlayerInput` → `HumanPlayerInput`, `AgentInput` | `PlayerController` and `PlayerAim` read move, aim direction and fire from whatever `IPlayerInput` is on the player, so the agent drives it the same way a person does. Mouse-to-world aiming and twin-stick auto-fire live in `HumanPlayerInput`. |
 | **In-place reset** | `Arena.ResetArena()` → `ArenaReset` | Restart puts the run back without reloading the scene: each system resets its own part, pools return everything with `PrefabPool.ReleaseAll()`, and `CameraSnap` cuts the camera to the player instead of gliding. Without an arena set, `GameManager.Restart()` still reloads. |
-| **State machine** | `GameStateMachine` (Boot, Title, Playing, Paused, GameOver) | Every change is broadcast, so menus and systems react without polling. |
+| **State machine** | `GameStateMachine` (Boot, Title, Playing, Watching, Paused, GameOver) | Every change is broadcast, so menus and systems react without polling. |
 | **Scaled vs unscaled time** | `HitStop`, `SoundEffects`, `MusicPlayer` | Pause and hit-stop set `Time.timeScale`; timers that must keep running use unscaled time. |
 
 > [!IMPORTANT]

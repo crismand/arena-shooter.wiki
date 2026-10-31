@@ -6,10 +6,10 @@
 2. **Merge it**, then tag the merge commit on `main` and push the tag:
    ```bash
    git checkout main && git pull
-   git tag -a v1.1.0 -m "Arena Shooter v1.1.0"
-   git push origin v1.1.0
+   git tag -a v1.2.0 -m "Arena Shooter v1.2.0"
+   git push origin v1.2.0
    ```
-3. **The Release workflow runs.** It tests, builds Windows 64-bit (the game's version comes from the tag), zips it as `ArenaShooter-v1.1.0-windows-x64.zip` and creates a **draft** release with auto-generated notes.
+3. **The Release workflow runs.** It tests, builds Windows 64-bit (the game's version comes from the tag), zips it as `ArenaShooter-v1.2.0-windows-x64.zip` and creates a **draft** release with auto-generated notes.
 4. **Edit the notes and publish** the draft on the [Releases page](https://github.com/crismand/arena-shooter/releases).
 
 ### Release checklist
@@ -23,6 +23,19 @@
 > v1.0.0 was released by hand before CI existed. v1.1.0 was the first release built by the Release workflow.
 
 ## Versions
+
+### v1.2.0 (2026-10-30)
+
+[Release page and download](https://github.com/crismand/arena-shooter/releases/tag/v1.2.0) · tag on `abecccd` · [PR #3](https://github.com/crismand/arena-shooter/pull/3)
+
+The ML-Agents player:
+
+- **Watch AI** on the title screen: a reinforcement-learning agent plays the arena; any button returns to the title
+- The agent (`ArenaAgent`, `AgentInput`) in its own `AS.Agents` assembly, which no game assembly references; ML-Agents 4.1.0 on Inference Engine
+- A generated `Training` scene, a headless training build (**AS → Build → Training**), and `ml/` with the pinned Python environment, PPO config, `train.ps1` and `evaluate.py`
+- Run `m1_001` (2M steps): 48.6 s survival and 11.5 kills on average, against 13.7 s and 2.6 for a random agent and 9.3 s and none for an idle one (see [ML Agent](ML-Agent#results))
+- The model ships in the game through Git LFS; no Python needed to play
+- 138 automated tests (85 EditMode, 53 PlayMode)
 
 ### v1.1.0 (2026-10-27)
 

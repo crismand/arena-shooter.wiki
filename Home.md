@@ -13,14 +13,14 @@
 
 ![Gameplay: the player in the arena after clearing wave 1](https://media.githubusercontent.com/media/crismand/arena-shooter/main/media/gameplay.png)
 
-You move with WASD or the left stick, aim with the mouse or right stick, and shoot your way through waves of Chasers, Shooters and Tanks. Enemies drop power-ups, every hit kicks the camera, and your best score is saved between sessions.
+You move with WASD or the left stick, aim with the mouse or right stick, and shoot your way through waves of Chasers, Shooters and Tanks. Enemies drop power-ups, every hit kicks the camera, and your best score is saved between sessions. Or press **Watch AI** and let an agent trained with Unity ML-Agents play.
 
 ## At a glance
 
 | 🚀 Latest release | 🧪 In progress | ✅ Tests | 🤖 CI |
 |:---:|:---:|:---:|:---:|
-| **v1.1.0** | **`dev`** | **102 passing** | **GameCI** |
-| [Windows zip](https://github.com/crismand/arena-shooter/releases/latest) | v1.2.0: the ML-Agents player<br>(see [ML Agent](ML-Agent)) | 64 EditMode, 38 PlayMode | Tests on every push to `dev`<br>and every PR into `main` |
+| **v1.2.0** | **`dev`** | **138 tests** | **GameCI** |
+| [Windows zip](https://github.com/crismand/arena-shooter/releases/latest) | Next for the agent<br>(see [Roadmap](Roadmap)) | 85 EditMode, 53 PlayMode | Tests on every push to `dev`<br>and every PR into `main` |
 
 ## Pages
 
@@ -31,7 +31,7 @@ You move with WASD or the left stick, aim with the mouse or right stick, and sho
 | 🛠️ | [Development](Development) | Setup, SceneBuilder, tests, builds, branches, CI, and lessons learned |
 | 🏷️ | [Releases](Releases) | How to cut a release, and what's in each one |
 | 🗺️ | [Roadmap](Roadmap) | What's done and what might come next |
-| 🤖 | [ML Agent](ML-Agent) | Plan for training a reinforcement-learning agent to play the arena |
+| 🤖 | [ML Agent](ML-Agent) | The reinforcement-learning agent behind Watch AI: design, training, results |
 
 ## Quick links
 
