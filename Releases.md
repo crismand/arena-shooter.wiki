@@ -26,7 +26,7 @@
 
 ### v1.3.0 (2026-11-08)
 
-[Release page and download](https://github.com/crismand/arena-shooter/releases/tag/v1.3.0) · tag on `TBD` · PR TBD
+[Release page and download](https://github.com/crismand/arena-shooter/releases/tag/v1.3.0) · tag on `320b2ae` · [PR #4](https://github.com/crismand/arena-shooter/pull/4)
 
 More game and a smarter agent:
 
