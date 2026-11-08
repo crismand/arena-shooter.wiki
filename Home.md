@@ -13,20 +13,20 @@
 
 ![Gameplay: the player in the arena after clearing wave 1](https://media.githubusercontent.com/media/crismand/arena-shooter/main/media/gameplay.png)
 
-You move with WASD or the left stick, aim with the mouse or right stick, and shoot your way through waves of Chasers, Shooters and Tanks. Enemies drop power-ups, every hit kicks the camera, and your best score is saved between sessions. Or press **Watch AI** and let an agent trained with Unity ML-Agents play.
+You move with WASD or the left stick, aim with the mouse or right stick, and shoot your way through waves of Chasers, Shooters, Tanks, Dashers and Splitters, with a boss every fifth wave. Enemies drop pickups, every hit kicks the camera, and your best score is saved between sessions. Or press **Watch AI** and let an agent trained with Unity ML-Agents play.
 
 ## At a glance
 
 | 🚀 Latest release | 🧪 In progress | ✅ Tests | 🤖 CI |
 |:---:|:---:|:---:|:---:|
-| **v1.2.0** | **`dev`** | **138 tests** | **GameCI** |
-| [Windows zip](https://github.com/crismand/arena-shooter/releases/latest) | Next for the agent<br>(see [Roadmap](Roadmap)) | 85 EditMode, 53 PlayMode | Tests on every push to `dev`<br>and every PR into `main` |
+| **v1.3.0** | **`dev`** | **198 tests** | **GameCI** |
+| [Windows zip](https://github.com/crismand/arena-shooter/releases/latest) | Next for the agent<br>(see [Roadmap](Roadmap)) | 126 EditMode, 72 PlayMode | Tests on every push to `dev`<br>and every PR into `main` |
 
 ## Pages
 
 | | Page | What's there |
 |:---:|---|---|
-| 🎮 | [Gameplay](Gameplay) | Controls, enemies, waves, power-ups, weapons and game-feel numbers, and where to tune each one |
+| 🎮 | [Gameplay](Gameplay) | Controls, enemies, the boss, waves, pickups, weapons and game-feel numbers, and where to tune each one |
 | 🧩 | [Architecture](Architecture) | Assemblies, the event bus, the main patterns, and how the scene is generated from code |
 | 🛠️ | [Development](Development) | Setup, SceneBuilder, tests, builds, branches, CI, and lessons learned |
 | 🏷️ | [Releases](Releases) | How to cut a release, and what's in each one |

@@ -6,10 +6,10 @@
 2. **Merge it**, then tag the merge commit on `main` and push the tag:
    ```bash
    git checkout main && git pull
-   git tag -a v1.2.0 -m "Arena Shooter v1.2.0"
-   git push origin v1.2.0
+   git tag -a v1.3.0 -m "Arena Shooter v1.3.0"
+   git push origin v1.3.0
    ```
-3. **The Release workflow runs.** It tests, builds Windows 64-bit (the game's version comes from the tag), zips it as `ArenaShooter-v1.2.0-windows-x64.zip` and creates a **draft** release with auto-generated notes.
+3. **The Release workflow runs.** It tests, builds Windows 64-bit (the game's version comes from the tag), zips it as `ArenaShooter-v1.3.0-windows-x64.zip` and creates a **draft** release with auto-generated notes.
 4. **Edit the notes and publish** the draft on the [Releases page](https://github.com/crismand/arena-shooter/releases).
 
 ### Release checklist
@@ -23,6 +23,21 @@
 > v1.0.0 was released by hand before CI existed. v1.1.0 was the first release built by the Release workflow.
 
 ## Versions
+
+### v1.3.0 (2026-11-08)
+
+[Release page and download](https://github.com/crismand/arena-shooter/releases/tag/v1.3.0) · tag on `TBD` · PR TBD
+
+More game and a smarter agent:
+
+- **Dasher**: winds up, telegraphs its path, then charges in a line it can't steer. **Splitter**: breaks into three fast Splitlings when killed, and the wave waits for them
+- Authored waves 6 and 7 introduce them before endless scaling
+- **A boss every fifth wave**: turning bullet rings, then Chaser summons below half health, aimed bursts from the second boss on, and 50% more health each time; a warning banner, a boss health bar and a guaranteed pickup
+- New pickups: **Health**, a screen-clearing **Bomb** and **Homing** shots, dropped by weight so Health and Bomb stay rare; the HUD names each pickup as you collect it
+- A two-page field guide before the first game of each launch and from a new Guide button on the title
+- Watch AI runs a new model, `m3_001` (10M steps), with buffer sensors for every enemy, pickup and nearby bullet: 21.1 kills and wave 3.0 on average against `m1`'s 12.9 and 2.0, though it survives less (83 s against 152 s) and hasn't reached the boss (see [ML Agent](ML-Agent#results))
+- `evaluate.py` reports waves reached and boss rate and compares against a saved run; training can start episodes at later waves
+- 198 automated tests (126 EditMode, 72 PlayMode)
 
 ### v1.2.0 (2026-10-30)
 
