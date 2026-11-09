@@ -145,6 +145,7 @@ Training never runs in CI. The GameCI test jobs only need the ML-Agents package 
 
 `m3` gets to wave 3 on average and never reaches the boss on wave 5. Candidates for the next agent:
 
+- **Aim and fire with purpose (planned for `m4`).** Watching `m3`: it aims well once it has fixed on a target, but between targets its aim swings around and it fires nonstop, much like the random agent. Firing is free and only kills pay, so `m4` adds a small reward per hit and a small cost per shot, and maybe a cost on large aim changes. Rewards only, so it can continue from `m3`. Steps and pass mark on the [Roadmap](Roadmap#-next-agent-m4-aiming-and-the-boss).
 - **Train longer.** `m3` was still improving slowly at 10M steps; continuing it with `-InitializeFrom m3_001` needs no code changes.
 - **Survive, not just kill.** It dies in 88% of episodes, more than `m1`. Hits and death may need to cost more against the wave reward.
 - **Reach the boss.** Random start waves hurt `m2_003`, but a curriculum that only raises the start wave once waves 1–4 are reliable might not.
